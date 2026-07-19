@@ -70,27 +70,13 @@
                 <div class="view-header">
                     <div>
                         <h1 class="view-title">Create Roadmap</h1>
-                        <p class="view-subtitle">Paste text, upload a file — AI distills it into key points</p>
+                        <p class="view-subtitle">Paste text, upload a file, or upload a recording — AI builds the roadmap</p>
                     </div>
                 </div>
 
-                <!-- Input Methods -->
-                <div class="input-methods">
-                    <div class="method-card selected" id="methodPaste" onclick="setInputMethod('paste')">
-                        <div class="method-icon"><i data-lucide="file-text"></i></div>
-                        <div class="method-info"><h3>Paste Text</h3><p>Chat, notes, or transcript</p></div>
-                        <div class="method-check"><i data-lucide="check"></i></div>
-                    </div>
-                    <div class="method-card" id="methodUpload" onclick="setInputMethod('upload')">
-                        <div class="method-icon"><i data-lucide="upload"></i></div>
-                        <div class="method-info"><h3>Upload File</h3><p>Text (.txt, .md) or audio (.mp3)</p></div>
-                        <div class="method-check"><i data-lucide="check"></i></div>
-                    </div>
-                </div>
-
-                <!-- Paste Panel -->
-                <div class="input-section" id="pasteSection">
-                    <label class="section-label">Paste your conversation or notes</label>
+                <!-- Paste Text -->
+                <div class="input-section">
+                    <label class="section-label">Paste Chat Text</label>
                     <textarea id="conversationInput" class="conversation-input"
                         placeholder="Paste meeting notes, chat exports, Slack threads, or any text...
 
@@ -100,51 +86,51 @@ Meeting: Q3 Product Launch Planning
 - Mike will set up the CI/CD pipeline
 - Action item: Schedule user research sessions
 - TODO: Update the API documentation"></textarea>
-                    <div class="input-actions">
-                        <label class="file-attach-btn" id="attachFileBtn">
-                            <i data-lucide="paperclip"></i>Attach file
-                            <input type="file" id="attachFileInput" accept=".txt,.md,.docx,.pdf,.mp3,.wav,.m4a" hidden>
-                        </label>
-                        <span class="attached-file" id="attachedFileName"></span>
-                    </div>
                 </div>
 
-                <!-- Upload Panel -->
-                <div class="input-section hidden" id="uploadSection">
-                    <label class="section-label">Upload a file</label>
-                    <div class="upload-zone" id="uploadZone">
-                        <input type="file" id="fileInput" accept=".txt,.md,.docx,.pdf,.mp3,.wav,.m4a,.ogg" hidden>
-                        <div class="upload-icon"><i data-lucide="upload-cloud"></i></div>
+                <!-- Upload Text File -->
+                <div class="input-section">
+                    <label class="section-label">Upload Text File</label>
+                    <div class="upload-zone" id="uploadTextZone">
+                        <input type="file" id="fileTextInput" accept=".txt,.md,.docx,.pdf" hidden>
+                        <div class="upload-icon"><i data-lucide="file-text"></i></div>
                         <p class="upload-text">Drop a file here or <span class="upload-link">browse</span></p>
-                        <p class="upload-hint">Text (.txt, .md) • Audio (.mp3, .wav, .m4A)</p>
-                        <div class="upload-preview hidden" id="uploadPreview">
-                            <div class="preview-icon"><i data-lucide="file-text"></i></div>
-                            <div class="preview-info">
-                                <div class="preview-name" id="previewName"></div>
-                                <div class="preview-size" id="previewSize"></div>
-                            </div>
-                            <button class="preview-remove" id="removeFile"><i data-lucide="x"></i></button>
+                        <p class="upload-hint">Text files (.txt, .md)</p>
+                    </div>
+                    <div class="upload-preview hidden" id="textFilePreview">
+                        <div class="preview-icon"><i data-lucide="file-text"></i></div>
+                        <div class="preview-info">
+                            <div class="preview-name" id="textFileName"></div>
+                            <div class="preview-size" id="textFileSize"></div>
                         </div>
+                        <button class="preview-remove" id="removeTextFile"><i data-lucide="x"></i></button>
                     </div>
                 </div>
 
-                <!-- AI Section -->
-                <div class="ai-section" id="aiSection">
-                    <div class="ai-toggle" onclick="toggleAI()">
-                        <div class="ai-toggle-left">
-                            <div class="ai-icon"><i data-lucide="sparkles"></i></div>
-                            <div>
-                                <div class="ai-title">AI Summarize</div>
-                                <div class="ai-desc">Extract key points and group into phases automatically</div>
-                            </div>
-                        </div>
-                        <div class="ai-switch" id="aiSwitch"></div>
+                <!-- Upload Audio -->
+                <div class="input-section">
+                    <label class="section-label">Upload Audio Recording</label>
+                    <div class="upload-zone" id="uploadAudioZone">
+                        <input type="file" id="fileAudioInput" accept=".mp3,.wav,.m4a,.ogg,.webm" hidden>
+                        <div class="upload-icon"><i data-lucide="music"></i></div>
+                        <p class="upload-text">Drop a file here or <span class="upload-link">browse</span></p>
+                        <p class="upload-hint">Audio files (.mp3, .wav, .m4A)</p>
                     </div>
-                    <div class="ai-provider-row" id="aiProviderRow">
-                        <select class="ai-provider-select" id="aiProvider">
-                            <option value="groq">Groq (Free, Fast)</option>
-                        </select>
-                        <input type="password" class="ai-key-input" id="aiKeyInput" placeholder="Paste your Groq API key">
+                    <div class="upload-preview hidden" id="audioFilePreview">
+                        <div class="preview-icon"><i data-lucide="music"></i></div>
+                        <div class="preview-info">
+                            <div class="preview-name" id="audioFileName"></div>
+                            <div class="preview-size" id="audioFileSize"></div>
+                        </div>
+                        <button class="preview-remove" id="removeAudioFile"><i data-lucide="x"></i></button>
+                    </div>
+                </div>
+
+                <!-- AI Key -->
+                <div class="ai-section">
+                    <div class="ai-key-row">
+                        <div class="ai-key-label"><i data-lucide="sparkles"></i> AI Summarize</div>
+                        <input type="password" class="ai-key-input" id="aiKeyInput" placeholder="Paste your Groq API key (free at console.groq.com)">
                         <a href="https://console.groq.com/keys" target="_blank" class="ai-key-link">Get free key →</a>
                     </div>
                     <div class="ai-key-status" id="aiKeyStatus"></div>

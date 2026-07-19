@@ -6,11 +6,10 @@ let state = {
     view: 'dashboard',
     roadmaps: [],
     current: null,
-    inputMethod: 'paste',
-    aiEnabled: false,
     apiKey: localStorage.getItem('roadmapit_apikey') || '',
     apiProvider: localStorage.getItem('roadmapit_provider') || 'groq',
-    attachedText: ''
+    uploadedText: '',
+    uploadedAudio: null
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -19,11 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function init() {
-    // Restore AI settings
+    // Restore AI key
     if (state.apiKey) {
-        state.aiEnabled = true;
         document.getElementById('aiKeyInput').value = state.apiKey;
-        updateAPIStatus();
     }
 
     const params = new URLSearchParams(location.search);
@@ -49,22 +46,25 @@ function setupListeners() {
     document.getElementById('createRoadmapBtn').onclick = () => showView('create');
     document.getElementById('backBtn').onclick = () => { history.pushState({}, '', location.pathname); showView('dashboard'); };
 
-    // Input methods
-    document.querySelectorAll('.method-card').forEach(c => c.onclick = () => setInputMethod(c.id.replace('method', '').toLowerCase()));
+    // Upload text file zone
+    const textZone = document.getElementById('uploadTextZone');
+    const textInput = document.getElementById('fileTextInput');
+    textZone.onclick = () => textInput.click();
+    textZone.ondragover = e => { e.preventDefault(); textZone.classList.add('dragover'); };
+    textZone.ondragleave = () => textZone.classList.remove('dragover');
+    textZone.ondrop = e => { e.preventDefault(); textZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleTextFile(e.dataTransfer.files[0]); };
+    textInput.onchange = () => { if (textInput.files[0]) handleTextFile(textInput.files[0]); };
+    document.getElementById('removeTextFile').onclick = () => { textInput.value = ''; document.getElementById('textFilePreview').classList.add('hidden'); state.uploadedText = ''; };
 
-    // File attach (within textarea)
-    const attachInput = document.getElementById('attachFileInput');
-    attachInput.onchange = () => { if (attachInput.files[0]) handleFileAttach(attachInput.files[0]); };
-
-    // Upload zone
-    const uploadZone = document.getElementById('uploadZone');
-    const fileInput = document.getElementById('fileInput');
-    uploadZone.onclick = () => fileInput.click();
-    uploadZone.ondragover = e => { e.preventDefault(); uploadZone.classList.add('dragover'); };
-    uploadZone.ondragleave = () => uploadZone.classList.remove('dragover');
-    uploadZone.ondrop = e => { e.preventDefault(); uploadZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleUploadFile(e.dataTransfer.files[0]); };
-    fileInput.onchange = () => { if (fileInput.files[0]) handleUploadFile(fileInput.files[0]); };
-    document.getElementById('removeFile').onclick = () => { fileInput.value = ''; document.getElementById('uploadPreview').classList.add('hidden'); state.attachedText = ''; };
+    // Upload audio file zone
+    const audioZone = document.getElementById('uploadAudioZone');
+    const audioInput = document.getElementById('fileAudioInput');
+    audioZone.onclick = () => audioInput.click();
+    audioZone.ondragover = e => { e.preventDefault(); audioZone.classList.add('dragover'); };
+    audioZone.ondragleave = () => audioZone.classList.remove('dragover');
+    audioZone.ondrop = e => { e.preventDefault(); audioZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleAudioFile(e.dataTransfer.files[0]); };
+    audioInput.onchange = () => { if (audioInput.files[0]) handleAudioFile(audioInput.files[0]); };
+    document.getElementById('removeAudioFile').onclick = () => { audioInput.value = ''; document.getElementById('audioFilePreview').classList.add('hidden'); state.uploadedAudio = null; };
 
     // Parse button
     document.getElementById('parseBtn').onclick = handleGenerate;
@@ -77,9 +77,6 @@ function setupListeners() {
     document.getElementById('closeDeleteModal')?.addEventListener('click', hideModals);
     document.getElementById('closeSettingsModal')?.addEventListener('click', hideModals);
 
-    document.getElementById('copyLinkBtn').onclick = copyShareLink;
-    document.getElementById('exportJson').onclick = () => { hideModals(); exportJSON(); };
-    document.getElementById('exportMarkdown').onclick = () => { hideModals(); exportMarkdown(); };
     document.getElementById('confirmAddTask').onclick = addTask;
     document.getElementById('cancelDelete').onclick = hideModals;
     document.getElementById('confirmDelete').onclick = deleteConfirmedRoadmap;
@@ -195,22 +192,19 @@ function saveApiKey() {
 
 // --- Generate Roadmap ---
 async function handleGenerate() {
-    let text = '';
+    const pasteText = document.getElementById('conversationInput').value.trim();
+    const textParts = [];
 
-    if (state.inputMethod === 'paste') {
-        text = document.getElementById('conversationInput').value.trim() + (state.attachedText ? '\n\n' + state.attachedText : '');
-    } else {
-        if (!state.attachedText) {
-            showToast('Upload a text file first', 'error');
-            return;
-        }
-        text = state.attachedText;
-    }
+    if (pasteText) textParts.push(pasteText);
+    if (state.uploadedText) textParts.push(state.uploadedText);
+    if (state.uploadedAudio) textParts.push('[Audio recording attached — paste the transcript below or enter text above]');
 
-    if (!text) {
-        showToast('Paste some text or upload a file first', 'error');
+    if (textParts.length === 0) {
+        showToast('Add some text — paste it, upload a text file, or include an audio file with transcript', 'error');
         return;
     }
+
+    const text = textParts.join('\n\n');
 
     const btn = document.getElementById('parseBtn');
     const btnText = document.getElementById('parseBtnText');
@@ -220,7 +214,7 @@ async function handleGenerate() {
     try {
         let result;
 
-        if (state.aiEnabled && state.apiKey) {
+        if (state.apiKey) {
             result = await aiSummarize(text);
         } else {
             result = patternBasedParse(text);
@@ -240,6 +234,26 @@ async function handleGenerate() {
         btn.disabled = false;
         btnText.textContent = 'Generate Roadmap';
     }
+}
+
+function handleTextFile(file) {
+    const preview = document.getElementById('textFilePreview');
+    document.getElementById('textFileName').textContent = file.name;
+    document.getElementById('textFileSize').textContent = formatBytes(file.size);
+    preview.classList.remove('hidden');
+
+    const reader = new FileReader();
+    reader.onload = e => { state.uploadedText = e.target.result; };
+    reader.readAsText(file);
+}
+
+function handleAudioFile(file) {
+    const preview = document.getElementById('audioFilePreview');
+    document.getElementById('audioFileName').textContent = file.name;
+    document.getElementById('audioFileSize').textContent = formatBytes(file.size);
+    preview.classList.remove('hidden');
+    state.uploadedAudio = file;
+    showToast('Audio file loaded — paste the transcript in the text area above', 'info');
 }
 
 // --- AI Summarization via Groq ---
@@ -693,13 +707,15 @@ function hideModals() {
 }
 
 function resetCreateForm() {
-    setInputMethod('paste');
     document.getElementById('conversationInput').value = '';
-    document.getElementById('attachedFileName').textContent = '';
-    state.attachedText = '';
-    document.getElementById('attachFileInput').value = '';
-    document.getElementById('fileInput').value = '';
-    document.getElementById('uploadPreview').classList.add('hidden');
+    state.uploadedText = '';
+    state.uploadedAudio = null;
+    document.getElementById('fileTextInput').value = '';
+    document.getElementById('fileAudioInput').value = '';
+    document.getElementById('textFilePreview').classList.add('hidden');
+    document.getElementById('audioFilePreview').classList.add('hidden');
+    state.apiKey = localStorage.getItem('roadmapit_apikey') || '';
+    document.getElementById('aiKeyInput').value = state.apiKey;
 }
 
 // --- Utils ---
