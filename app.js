@@ -9,7 +9,11 @@ let state = {
     apiKey: localStorage.getItem('roadmapit_apikey') || '',
     apiProvider: localStorage.getItem('roadmapit_provider') || 'groq',
     uploadedText: '',
-    uploadedAudio: null
+    uploadedAudio: null,
+    mediaRecorder: null,
+    recordingChunks: [],
+    recordingStartTime: null,
+    recordingTimer: null
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -264,7 +268,73 @@ function handleAudioFile(file) {
     document.getElementById('audioFileSize').textContent = formatBytes(file.size);
     preview.classList.remove('hidden');
     state.uploadedAudio = file;
-    showToast('Audio file loaded — paste the transcript in the text area above', 'info');
+    showToast('Audio loaded — paste the transcript in the text area above', 'info');
+}
+
+// --- Audio Recorder ---
+async function toggleRecording() {
+    if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+        stopRecording();
+    } else {
+        await startRecording();
+    }
+}
+
+async function startRecording() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+        state.recordingChunks = [];
+        state.mediaRecorder = recorder;
+        recorder.ondataavailable = e => { if (e.data.size > 0) state.recordingChunks.push(e.data); };
+        recorder.onstop = () => {
+            const blob = new Blob(state.recordingChunks, { type: 'audio/webm' });
+            const file = new File([blob], `recording-${Date.now()}.webm`, { type: 'audio/webm' });
+            state.uploadedAudio = file;
+            document.getElementById('audioFileName').textContent = file.name;
+            document.getElementById('audioFileSize').textContent = formatBytes(file.size);
+            document.getElementById('audioFilePreview').classList.remove('hidden');
+            stream.getTracks().forEach(t => t.stop());
+            showToast('Recording saved — paste the transcript in the text area above', 'info');
+        };
+        recorder.start();
+        state.recordingStartTime = Date.now();
+
+        const btn = document.getElementById('recorderBtn');
+        const icon = document.getElementById('recorderIcon');
+        const status = document.getElementById('recorderStatus');
+        btn.classList.add('recording');
+        icon.setAttribute('data-lucide', 'square');
+        status.textContent = 'Recording...';
+        status.classList.add('active');
+        document.getElementById('recorderBtnText').textContent = 'Stop';
+        lucide.createIcons();
+
+        state.recordingTimer = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - state.recordingStartTime) / 1000);
+            const m = Math.floor(elapsed / 60);
+            const s = elapsed % 60;
+            document.getElementById('recorderTimer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+        }, 1000);
+    } catch (err) {
+        showToast('Microphone access denied — please allow mic permissions', 'error');
+    }
+}
+
+function stopRecording() {
+    if (state.mediaRecorder) {
+        state.mediaRecorder.stop();
+        clearInterval(state.recordingTimer);
+        const btn = document.getElementById('recorderBtn');
+        const icon = document.getElementById('recorderIcon');
+        const status = document.getElementById('recorderStatus');
+        btn.classList.remove('recording');
+        icon.setAttribute('data-lucide', 'mic');
+        status.textContent = 'Stopped';
+        status.classList.remove('active');
+        document.getElementById('recorderBtnText').textContent = 'Record';
+        lucide.createIcons();
+    }
 }
 
 // --- AI Summarization via Groq ---

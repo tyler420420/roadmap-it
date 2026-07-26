@@ -121,11 +121,21 @@ Meeting: Q3 Product Launch Planning
                 <!-- Upload Audio -->
                 <div class="input-section">
                     <label class="section-label">Upload Audio Recording</label>
-                    <div class="upload-zone" id="uploadAudioZone">
+                    <div class="audio-record-row">
+                        <button class="record-btn" id="recorderBtn" onclick="toggleRecording()">
+                            <i data-lucide="mic" id="recorderIcon"></i>
+                            <span id="recorderBtnText">Record</span>
+                        </button>
+                        <div class="recorder-meta" id="recorderMeta">
+                            <div class="recorder-timer" id="recorderTimer">0:00</div>
+                            <div class="recorder-status" id="recorderStatus"></div>
+                        </div>
+                    </div>
+                    <div class="upload-zone" id="uploadAudioZone" style="margin-top:12px">
                         <input type="file" id="fileAudioInput" accept=".mp3,.wav,.m4a,.ogg,.webm" hidden>
-                        <div class="upload-icon"><i data-lucide="music"></i></div>
-                        <p class="upload-text">Drop a file here or <span class="upload-link">browse</span></p>
-                        <p class="upload-hint">Audio files (.mp3, .wav, .m4A)</p>
+                        <div class="upload-icon"><i data-lucide="upload"></i></div>
+                        <p class="upload-text">or upload a file — <span class="upload-link">browse</span></p>
+                        <p class="upload-hint">.mp3, .wav, .m4A, .webm</p>
                     </div>
                     <div class="upload-preview hidden" id="audioFilePreview">
                         <div class="preview-icon"><i data-lucide="music"></i></div>
