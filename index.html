@@ -44,8 +44,19 @@
             </div>
         </aside>
 
+        <!-- Mobile Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
         <!-- Main Area -->
         <main class="main-area">
+            <!-- Mobile Header -->
+            <div class="mobile-header">
+                <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()">
+                    <i data-lucide="menu"></i>
+                </button>
+                <span class="mobile-title">Roadmap It</span>
+            </div>
+
             <!-- Dashboard -->
             <div class="view" id="dashboardView">
                 <div class="view-header">

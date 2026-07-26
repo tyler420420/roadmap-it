@@ -280,6 +280,31 @@ body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); c
 .empty-grid { text-align: center; padding: 60px 20px; color: var(--text-3); }
 .empty-grid p { font-size: 14px; }
 
+/* Mobile Header */
+.mobile-header { display: none; position: fixed; top: 0; left: 0; right: 0; height: 56px; background: var(--bg-2); border-bottom: 1px solid var(--border); z-index: 90; padding: 0 16px; align-items: center; gap: 12px; }
+.hamburger { width: 40px; height: 40px; border-radius: var(--radius); background: var(--bg-3); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hamburger i { width: 20px; height: 20px; }
+.mobile-title { font-size: 16px; font-weight: 700; color: var(--text); }
+
+/* Sidebar Overlay */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99; backdrop-filter: blur(2px); }
+
 /* Responsive */
-@media (max-width: 900px) { .stats-row { grid-template-columns: repeat(2, 1fr); } .input-methods { grid-template-columns: 1fr; } .main-area { padding: 24px 20px; } }
-@media (max-width: 640px) { .view-header { flex-direction: column; gap: 16px; } .roadmap-header { flex-direction: column; align-items: flex-start; } .roadmap-header-right { width: 100%; } .roadmap-header-right .btn { flex: 1; justify-content: center; } }
+@media (max-width: 900px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .main-area { padding: 72px 16px 24px; }
+    .mobile-header { display: flex; }
+    .sidebar { transform: translateX(-100%); transition: transform 0.25s ease; z-index: 100; }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.visible { display: block; }
+}
+@media (max-width: 640px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .view-header { flex-direction: column; gap: 16px; }
+    .roadmap-header { flex-direction: column; align-items: flex-start; }
+    .roadmap-header-right { width: 100%; }
+    .roadmap-header-right .btn { flex: 1; justify-content: center; }
+    .input-section { margin-bottom: 16px; }
+    .conversation-input { min-height: 140px; }
+    .create-footer { padding-top: 4px; }
+}

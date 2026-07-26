@@ -97,6 +97,17 @@ function showView(view) {
     document.getElementById('navDashboard').classList.toggle('active', view === 'dashboard');
     document.getElementById('navCreate').classList.toggle('active', view === 'create');
     if (view === 'create') resetCreateForm();
+    // Close sidebar on mobile when navigating
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('visible');
+}
+
+// --- Mobile Sidebar ---
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('visible');
 }
 
 // --- File Handling ---
